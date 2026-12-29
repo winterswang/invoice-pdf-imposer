@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InvoiceGrid · 纯浏览器本地 PDF 发票裁白边与 A4 拼版打印工具</title>
+    <meta
+      name="description"
+      content="100% 在本地浏览器运行的电子发票 PDF 自动裁白边、A4 四宫格/二合一矢量拼版与打印工具，零上传、零收费、保护隐私。"
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="8" height="8" rx="1.5" />
+              <rect x="13" y="3" width="8" height="8" rx="1.5" />
+              <rect x="3" y="13" width="8" height="8" rx="1.5" />
+              <rect x="13" y="13" width="8" height="8" rx="1.5" />
+            </svg>
+          </div>
+          <div>
+            <h1>InvoiceGrid 发票本地拼版台</h1>
+            <p class="subtitle">纯浏览器本地矢量处理 · 自动裁白边 · A4 四宫格/二合一排版打印</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <span class="privacy-badge" title="所有 PDF 解析、裁边与导出均在你的浏览器内存中完成，不发生任何网络上传">
+            <span class="status-dot" aria-hidden="true"></span>
+            100% 本地离线 · 零文件上传
+          </span>
+          <button type="button" id="btn-load-samples" class="btn btn-secondary">
+            载入 4 张示例发票
+          </button>
+          <button type="button" id="btn-print" class="btn btn-secondary" disabled>
+            直接打印
+          </button>
+          <button type="button" id="btn-export" class="btn btn-primary" disabled>
+            导出 A4 PDF
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar" aria-label="导入与排版设置">
+          <section class="panel" aria-labelledby="upload-heading">
+            <h2 id="upload-heading" class="panel-title">1. 导入电子发票 PDF</h2>
+            <label
+              id="dropzone"
+              class="dropzone"
+              for="file-input"
+              tabindex="0"
+              aria-describedby="dropzone-hint"
+            >
+              <input
+                id="file-input"
+                type="file"
+                accept="application/pdf,.pdf"
+                multiple
+                class="visually-hidden"
+              />
+              <svg class="dropzone-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
+              </svg>
+              <span class="dropzone-title">拖入多张 PDF 发票，或点击选择</span>
+              <span id="dropzone-hint" class="dropzone-hint">支持多选及多页 PDF 自动拆分 · 矢量无损裁切</span>
+            </label>
+          </section>
+
+          <section class="panel" aria-labelledby="layout-heading">
+            <h2 id="layout-heading" class="panel-title">2. A4 拼版模式</h2>
+
+            <fieldset class="control-fieldset">
+              <legend class="field-label">每页排版数量</legend>
+              <div class="segmented-grid" role="radiogroup" aria-label="每页排版数量">
+                <label class="seg-option">
+                  <input type="radio" name="preset" value="4up" checked />
+                  <span>A4 四宫格<small>2 × 2</small></span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="preset" value="2up" />
+                  <span>一页两张<small>上下/左右</small></span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="preset" value="1up" />
+                  <span>一页一张<small>单张满幅</small></span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="preset" value="6up" />
+                  <span>六宫格<small>2 × 3</small></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="control-fieldset">
+              <legend class="field-label">A4 纸张方向</legend>
+              <div class="segmented-row" role="radiogroup" aria-label="A4 纸张方向">
+                <label class="seg-option">
+                  <input type="radio" name="orientation" value="landscape" checked />
+                  <span>横向 A4（推荐四宫格）</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="orientation" value="portrait" />
+                  <span>纵向 A4（推荐一页两张）</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="toggle-list">
+              <label class="check-row" for="opt-autocrop">
+                <input id="opt-autocrop" type="checkbox" checked />
+                <span>自动裁白边（保留矢量清晰度）</span>
+              </label>
+
+              <label class="check-row" for="opt-autorotate">
+                <input id="opt-autorotate" type="checkbox" checked />
+                <span>自动旋转适配最大版面</span>
+              </label>
+
+              <label class="check-row" for="opt-cutlines">
+                <input id="opt-cutlines" type="checkbox" checked />
+                <span>显示虚线裁剪参考线</span>
+              </label>
+
+              <label class="check-row" for="opt-pagenums">
+                <input id="opt-pagenums" type="checkbox" />
+                <span>底部印制页码（如 1 / 3）</span>
+              </label>
+            </div>
+
+            <details class="advanced-details">
+              <summary>精细边距与留白参数</summary>
+              <div class="slider-group">
+                <label class="slider-row" for="opt-margin">
+                  <span class="slider-meta">
+                    <span>A4 页边距</span>
+                    <output id="val-margin" for="opt-margin">8 mm</output>
+                  </span>
+                  <input id="opt-margin" type="range" min="0" max="20" step="1" value="8" />
+                </label>
+
+                <label class="slider-row" for="opt-gap">
+                  <span class="slider-meta">
+                    <span>发票间距</span>
+                    <output id="val-gap" for="opt-gap">6 mm</output>
+                  </span>
+                  <input id="opt-gap" type="range" min="0" max="20" step="1" value="6" />
+                </label>
+
+                <label class="slider-row" for="opt-padding">
+                  <span class="slider-meta">
+                    <span>裁白边安全留白</span>
+                    <output id="val-padding" for="opt-padding">3 mm</output>
+                  </span>
+                  <input id="opt-padding" type="range" min="0" max="10" step="0.5" value="3" />
+                </label>
+              </div>
+            </details>
+          </section>
+
+          <section class="panel queue-panel" aria-labelledby="queue-heading">
+            <div class="panel-header-row">
+              <h2 id="queue-heading" class="panel-title">
+                3. 发票列表 <span id="queue-count" class="count-pill">0</span>
+              </h2>
+              <button type="button" id="btn-clear-all" class="btn-link" disabled>清空全部</button>
+            </div>
+            <ul id="invoice-list" class="invoice-list" aria-label="已导入的发票页面列表"></ul>
+          </section>
+        </aside>
+
+        <main class="preview-stage" aria-label="A4 拼版实时预览">
+          <div class="stage-bar">
+            <div id="status-banner" class="status-text" role="status" aria-live="polite">
+              等待导入电子发票 PDF，或点击右上角「载入 4 张示例发票」立即体验。
+            </div>
+            <div id="summary-metrics" class="metrics-group" aria-live="polite"></div>
+          </div>
+
+          <div id="preview-container" class="preview-sheets">
+            <div class="empty-state">
+              <div class="empty-paper" aria-hidden="true">
+                <div class="empty-grid">
+                  <span>发票 1</span>
+                  <span>发票 2</span>
+                  <span>发票 3</span>
+                  <span>发票 4</span>
+                </div>
+              </div>
+              <h2>把零散电子发票拼成整齐 A4 打印稿</h2>
+              <p>
+                拖入任意数量电子发票 PDF，自动去除多余白边，保持原始矢量文字与二维码锐利不糊，一键导出或直接打印。
+              </p>
+              <div class="empty-actions">
+                <button type="button" id="btn-empty-upload" class="btn btn-primary">
+                  选择 PDF 发票
+                </button>
+                <button type="button" id="btn-empty-samples" class="btn btn-secondary">
+                  用示例发票试试看
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <footer class="app-footer">
+        <span>InvoiceGrid · 纯前端本地处理（pdf.js 本地检测白边 + pdf-lib 矢量无损拼版）</span>
+        <span>文件不离开本机浏览器内存，刷新页面即销毁</span>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

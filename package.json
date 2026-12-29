@@ -1,0 +1,23 @@
+{
+  "name": "invoice-pdf-imposer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "100% browser-local PDF invoice auto-crop and A4 N-up imposition & print tool with zero server upload.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.6"
+  }
+}
